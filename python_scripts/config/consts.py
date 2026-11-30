@@ -25,6 +25,11 @@ GREETINGS = "Привет! Подписка на утренние сообщен
 
 DB_PATH = "subscriptions.db"
 
+# Seconds a scheduled job may start late and still run. The APScheduler default
+# is 1 second: with several subscribers at the same minute, every job that waited
+# longer than that for the event loop was skipped without a retry.
+MISFIRE_GRACE_TIME_SECONDS = 3600
+
 HELP_MESSAGE = (
     "🤖 Бот присылает ежедневное утреннее сообщение в 7:00\n\n"
     "Команды:\n"

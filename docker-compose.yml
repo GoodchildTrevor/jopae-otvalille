@@ -6,4 +6,4 @@ services:
     env_file:
         - .env
     volumes:
-      - ./subscriptions.db:/app/python_scripts/subscriptions.db
+      - ./subscriptions.db:/app/subscriptions.db

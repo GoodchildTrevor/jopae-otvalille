@@ -11,7 +11,7 @@ from apscheduler.jobstores.base import JobLookupError
 
 from python_scripts.message import get_tg_jopae_message
 from python_scripts.subscriptions import init_db, add_subscriber, remove_subscriber, get_all_subscribers
-from python_scripts.config.consts import GREETINGS, HELP_MESSAGE
+from python_scripts.config.consts import GREETINGS, HELP_MESSAGE, MISFIRE_GRACE_TIME_SECONDS
 
 load_dotenv()
 
@@ -21,7 +21,10 @@ TIMEZONE: str = os.getenv("TIMEZONE", "UTC")
 bot: Bot = Bot(token=TOKEN)
 dp: Dispatcher = Dispatcher()
 timezone: pytz.BaseTzInfo = pytz.timezone(TIMEZONE)
-scheduler: AsyncIOScheduler = AsyncIOScheduler(timezone=timezone)
+scheduler: AsyncIOScheduler = AsyncIOScheduler(
+    timezone=timezone,
+    job_defaults={"misfire_grace_time": MISFIRE_GRACE_TIME_SECONDS},
+)
 
 
 async def send_morning_message(chat_id: int) -> None:
@@ -32,7 +35,9 @@ async def send_morning_message(chat_id: int) -> None:
     :raises Exception: If message sending fails (e.g., user blocked the bot).
     """
     try:
-        text: str = get_tg_jopae_message()
+        # The message builder makes blocking HTTP requests. Run it in a worker thread,
+        # so the jobs of other subscribers and the polling loop do not wait for it.
+        text: str = await asyncio.to_thread(get_tg_jopae_message)
         await bot.send_message(chat_id, text)
     except Exception as e:
         print(f"Error sending message to chat {chat_id}: {e}")
