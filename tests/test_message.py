@@ -4,6 +4,7 @@ import pytest
 import requests
 
 from python_scripts import message
+from python_scripts.interpretations import interpret_geomagnetic_data
 
 GOOD = {
     "get_weather_info": {
@@ -117,3 +118,11 @@ def test_message_goes_out_when_the_weather_fails(monkeypatch: pytest.MonkeyPatch
     assert "Ошибка запроса погоды" in text
     assert "Вспышки на Солнце: 120 SFU" in text
     assert "Магнитных бурь нет" in text
+
+
+def test_unknown_storm_level_is_not_a_reason(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The text says that the level is unknown, the first line stays calm."""
+    unknown = {"prediction": interpret_geomagnetic_data({"G": {"Scale": None}})}
+    text = build_message(monkeypatch, get_geomagnetic_info=unknown)
+    assert text.startswith("Сегодня жопа будет на месте\n\n")
+    assert "Уровень геомагнитной активности неизвестен\n" in text

@@ -9,7 +9,9 @@ from python_scripts.config.consts import (
     G_SCALE_WEAK,
     G_SCALE_MODERATE,
     G_SCALE_STRONG,
-    G_SCALE_POWERFUL
+    G_SCALE_POWERFUL,
+    G_TEXT_NO_STORM,
+    G_TEXT_UNKNOWN
 )
 
 
@@ -62,7 +64,7 @@ def interpret_geomagnetic_data(data: dict) -> str:
     scale = data['G']['Scale']
 
     if scale == G_SCALE_NONE:
-        return "Магнитных бурь нет"
+        return G_TEXT_NO_STORM
     elif scale == G_SCALE_WEAK:
         return "Ожидается слабая геомагнитная буря"
     elif scale == G_SCALE_MODERATE:
@@ -72,4 +74,4 @@ def interpret_geomagnetic_data(data: dict) -> str:
     elif scale in G_SCALE_POWERFUL:
         return "Ожидается мощная геомагнитная буря"
     else:
-        return "Уровень геомагнитной активности неизвестен"
+        return G_TEXT_UNKNOWN

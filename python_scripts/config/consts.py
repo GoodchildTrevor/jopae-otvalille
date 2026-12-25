@@ -20,6 +20,10 @@ G_SCALE_MODERATE = "2"
 G_SCALE_STRONG = "3"
 G_SCALE_POWERFUL = {"4", "5"}
 
+# Forecast texts that are not a reason to worry; message.py compares the forecast with them.
+G_TEXT_NO_STORM = "Магнитных бурь нет"
+G_TEXT_UNKNOWN = "Уровень геомагнитной активности неизвестен"
+
 # Сообщения
 GREETINGS = "Привет! Подписка на утренние сообщения об отвале жопы оформлена ☀️"
 

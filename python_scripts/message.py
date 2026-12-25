@@ -1,5 +1,5 @@
 from python_scripts.config.types import JopaeReport
-from python_scripts.config.consts import PRESSURE_THRESHOLD
+from python_scripts.config.consts import G_TEXT_NO_STORM, G_TEXT_UNKNOWN, PRESSURE_THRESHOLD
 from python_scripts.etl import (
     get_weather_info,
     get_pollen_info,
@@ -135,7 +135,7 @@ def geomagnetic_message(data: dict | str) -> JopaeReport:
     """
     if isinstance(data, dict):
         prediction = data['prediction']
-        jopae = prediction != "Магнитных бурь нет"
+        jopae = prediction not in (G_TEXT_NO_STORM, G_TEXT_UNKNOWN)
         report = prediction + "\n"
     else:
         jopae = False
