@@ -33,3 +33,7 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/GoodchildTrevor/jopae_otvalille"
 Issues = "https://github.com/GoodchildTrevor/jopae_otvalille/issues"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
