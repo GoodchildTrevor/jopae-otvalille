@@ -32,8 +32,10 @@ jobs:
       - name: Check the image name
         run: |
           grep -F "image: ghcr.io/${GITHUB_REPOSITORY,,}:latest" docker-compose.yml
+      # Without the provenance record the image is one manifest. GHCR took the image but not the
+      # index with that record when the package was new.
       - name: Build the image
-        run: docker build --pull --tag bot:tested .
+        run: docker build --pull --provenance=false --tag bot:tested .
       # The tests and pytest are only in this throwaway container, not in the image.
       - name: Run the tests inside the image
         run: |
