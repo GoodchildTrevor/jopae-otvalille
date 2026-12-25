@@ -27,6 +27,11 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v5
+      # The server runs the name from docker-compose.yml, so it must be the published one. A
+      # renamed repository publishes under another name.
+      - name: Check the image name
+        run: |
+          grep -F "image: ghcr.io/${GITHUB_REPOSITORY,,}:latest" docker-compose.yml
       - name: Build the image
         run: docker build --pull --tag bot:tested .
       # The tests and pytest are only in this throwaway container, not in the image.

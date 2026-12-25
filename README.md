@@ -39,7 +39,7 @@
 
 Каждый push и pull request запускает `.github/workflows/image.yml`: собирается образ, внутри него
 идут тесты. Из ветки `main` этот же образ публикуется как
-`ghcr.io/goodchildtrevor/jopae_otvalille` с тегами `latest` и хеш коммита.
+`ghcr.io/goodchildtrevor/jopae-otvalille` с тегами `latest` и хеш коммита.
 
 Тесты на ПК: `python -m pytest`. Без установленных `aiogram` и `APScheduler` тесты модуля бота
 пропускаются, в GitHub они идут всегда. Тесты скрипта обновления (нужны только bash и git):

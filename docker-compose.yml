@@ -1,7 +1,7 @@
 services:
   jopae-bot:
     # GitHub Actions builds this image. "docker compose up -d --build" builds it here instead.
-    image: ghcr.io/goodchildtrevor/jopae_otvalille:latest
+    image: ghcr.io/goodchildtrevor/jopae-otvalille:latest
     build: .
     container_name: jopae-bot
     restart: unless-stopped
