@@ -163,10 +163,9 @@ async def main() -> None:
 
     await bot.delete_webhook(drop_pending_updates=True)
 
-    try:
-        await dp.start_polling(bot)
-    finally:
-        await bot.close()
+    # start_polling closes the HTTP session of the bot when it stops. Bot.close must not be
+    # called here: it is an API method that asks Telegram to close the bot instance.
+    await dp.start_polling(bot)
 
 
 if __name__ == "__main__":
