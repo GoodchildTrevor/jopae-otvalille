@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "jopae_otvalille"
 version = "0.1.0"
 description = "Telegram bot that sends daily morning messages."
-readme = "README.rst"
+readme = "README.md"
 license = "MIT"
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -15,9 +15,10 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "aiogram>=3.17",
+    "aiogram>=3.17,<4",
     "python-dotenv>=1.0",
-    "APScheduler>=3.10",
+    # Version 4 has another API.
+    "APScheduler>=3.10,<4",
     "pytz>=2024.1",
     "requests>=2.31.0"
 ]
@@ -33,6 +34,9 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/GoodchildTrevor/jopae_otvalille"
 Issues = "https://github.com/GoodchildTrevor/jopae_otvalille/issues"
+
+[tool.setuptools.packages.find]
+include = ["python_scripts*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
