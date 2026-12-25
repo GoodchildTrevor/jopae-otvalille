@@ -9,6 +9,7 @@ import pytest
 import requests
 
 from python_scripts import etl
+from python_scripts.config.consts import REQUEST_TIMEOUT_SECONDS
 
 WEATHER = {
     "weather": [{"description": "ясно"}],
@@ -210,3 +211,30 @@ def test_unexpected_reply(monkeypatch: pytest.MonkeyPatch, source: Callable[[], 
     """A reply in another format gives an error string, not an exception."""
     fake_get(monkeypatch, reply)
     assert source().startswith("Ошибка в ответе")
+
+
+def test_every_request_has_a_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without a timeout a silent server would hold the morning message for ever."""
+    timeouts = []
+
+    class RecordingConnection(FakeConnection):
+        """Connection to Ambee that notes its timeout and then fails."""
+
+        error = OSError("no network")
+
+        def __init__(self, host: str, **kwargs: object) -> None:
+            """Note the timeout."""
+            timeouts.append(kwargs.get("timeout"))
+
+    def record(*args: object, **kwargs: object) -> None:
+        """Note the timeout and fail."""
+        timeouts.append(kwargs.get("timeout"))
+        raise requests.ConnectionError("no network")
+
+    monkeypatch.setattr(http.client, "HTTPSConnection", RecordingConnection)
+    monkeypatch.setattr(requests, "get", record)
+    etl.get_weather_info()
+    etl.get_pollen_info()
+    etl.get_solar_flare_info()
+    etl.get_geomagnetic_info()
+    assert timeouts == [REQUEST_TIMEOUT_SECONDS] * 4

@@ -30,6 +30,11 @@ DB_PATH = "subscriptions.db"
 # longer than that for the event loop was skipped without a retry.
 MISFIRE_GRACE_TIME_SECONDS = 3600
 
+# Longest wait of one request to a data source, in seconds: for the connection and for each
+# part of the reply. The four sources are asked one after another, so a dead network can
+# delay the morning message by about four times this value or a little more.
+REQUEST_TIMEOUT_SECONDS = 10
+
 HELP_MESSAGE = (
     "🤖 Бот присылает ежедневное утреннее сообщение в 7:00\n\n"
     "Команды:\n"

@@ -5,6 +5,7 @@ import json
 import http.client
 import requests
 
+from python_scripts.config.consts import REQUEST_TIMEOUT_SECONDS
 from python_scripts.config.endpoints import (
     AMBEE_URL,
     OPEN_WEATHER_URL,
@@ -51,7 +52,7 @@ def get_weather_info():
     """
     data = dict()
     try:
-        response = requests.get(OPEN_WEATHER_URL, params=params)
+        response = requests.get(OPEN_WEATHER_URL, params=params, timeout=REQUEST_TIMEOUT_SECONDS)
         if response.status_code != 200:
             return f"Ошибка: {response.status_code}"
 
@@ -82,7 +83,7 @@ def get_weather_info():
 
 def get_pollen_info():
     """Получение данных о пыльце от Ambee."""
-    conn = http.client.HTTPSConnection("api.ambeedata.com")
+    conn = http.client.HTTPSConnection("api.ambeedata.com", timeout=REQUEST_TIMEOUT_SECONDS)
     url = AMBEE_URL.format(lat=LAT, lon=LON)
     data = dict()
 
@@ -124,7 +125,7 @@ def get_solar_flare_info():
     :return: The flux and its meaning, or a string with the error.
     """
     try:
-        response = requests.get(X_RAY_URL)
+        response = requests.get(X_RAY_URL, timeout=REQUEST_TIMEOUT_SECONDS)
         response.raise_for_status()
     except requests.RequestException as e:
         return f"Ошибка запроса: {e}"
@@ -161,7 +162,7 @@ def get_geomagnetic_info():
     :return: The forecast as text, or a string with the error.
     """
     try:
-        response = requests.get(GEOMAGNETIC_URL)
+        response = requests.get(GEOMAGNETIC_URL, timeout=REQUEST_TIMEOUT_SECONDS)
         response.raise_for_status()
     except requests.RequestException as e:
         return f"Ошибка запроса: {e}"
