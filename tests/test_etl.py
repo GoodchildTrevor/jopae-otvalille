@@ -176,3 +176,37 @@ def test_noaa_failure(monkeypatch: pytest.MonkeyPatch, source: Callable[[], obje
     assert source().startswith("Ошибка запроса")
     break_get(monkeypatch)
     assert source().startswith("Ошибка запроса")
+
+
+def test_weather_network_error_does_not_show_the_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The error line goes to every subscriber, so it must not hold the address with the key."""
+    break_get(monkeypatch)
+    assert etl.get_weather_info() == "Ошибка запроса погоды: ConnectionError"
+
+
+def test_weather_without_ground_pressure(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The sea-level pressure must not silently take the place of the real one."""
+    fake_get(monkeypatch, {**WEATHER, "main": {"feels_like": 5, "pressure": 1020}})
+    assert etl.get_weather_info() == {
+        "main": "ясно",
+        "feels_like": 5,
+        "pressure": None,
+        "wind": "Северный ветер, 3 м/с",
+    }
+
+
+@pytest.mark.parametrize(
+    ("source", "reply"),
+    [
+        (etl.get_weather_info, {}),
+        (etl.get_weather_info, {**WEATHER, "weather": []}),
+        (etl.get_solar_flare_info, []),
+        (etl.get_solar_flare_info, [{"flux": 100}, {"flux": "unknown"}]),
+        (etl.get_geomagnetic_info, {}),
+        (etl.get_geomagnetic_info, {"1": {"G": None}}),
+    ],
+)
+def test_unexpected_reply(monkeypatch: pytest.MonkeyPatch, source: Callable[[], object], reply: object) -> None:
+    """A reply in another format gives an error string, not an exception."""
+    fake_get(monkeypatch, reply)
+    assert source().startswith("Ошибка в ответе")

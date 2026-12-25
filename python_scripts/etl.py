@@ -43,17 +43,28 @@ headers = {
 
 
 def get_weather_info():
-    """Получение текущей погоды от OpenWeatherMap."""
+    """
+    Get the current weather from OpenWeatherMap.
+
+    :return: Weather fields for the message, or a string with the error. ``pressure`` is
+        ``None`` when the service does not know the pressure at ground level.
+    """
     data = dict()
-    response = requests.get(OPEN_WEATHER_URL, params=params)
-    if response.status_code == 200:
+    try:
+        response = requests.get(OPEN_WEATHER_URL, params=params)
+        if response.status_code != 200:
+            return f"Ошибка: {response.status_code}"
+
         weather = response.json()
         # Распаковка нужных данных
         main = weather['weather'][0]['description']
         direction = wind_direction(weather['wind']['deg'])  # Направление ветра
         speed = weather['wind']['speed']
         feels_like = weather['main']['feels_like']
-        pressure = hpa_to_mmhg(weather['main']['grnd_level']) # Фактическое давление (по дефолту - на уровне моря)
+        # The field "pressure" is reduced to sea level. The threshold is meant for the real
+        # pressure at ground level, so the other field cannot replace a missing one.
+        ground_level = weather['main'].get('grnd_level')
+        pressure = None if ground_level is None else hpa_to_mmhg(ground_level)
         # Сохраняем информацию
         data['main'] = main
         data['feels_like'] = feels_like
@@ -61,8 +72,12 @@ def get_weather_info():
         data['wind'] = f"{direction} ветер, {speed} м/с"
 
         return data
-    else:
-        return f"Ошибка: {response.status_code}"
+    except requests.RequestException as e:
+        # The text of the exception holds the full address with the API key, and the
+        # subscribers see this line.
+        return f"Ошибка запроса погоды: {type(e).__name__}"
+    except (LookupError, TypeError, AttributeError, ValueError) as e:
+        return f"Ошибка в ответе сервиса погоды: {e!r}"
 
 
 def get_pollen_info():
@@ -103,27 +118,36 @@ def get_pollen_info():
 
 
 def get_solar_flare_info():
+    """
+    Get the latest solar radio flux from NOAA.
+
+    :return: The flux and its meaning, or a string with the error.
+    """
     try:
         response = requests.get(X_RAY_URL)
         response.raise_for_status()
     except requests.RequestException as e:
         return f"Ошибка запроса: {e}"
 
-    x_ray = response.json()
-    rows = x_ray[1:]
-    latest_record = rows[-1]
+    try:
+        x_ray = response.json()
+        rows = x_ray[1:]
+        latest_record = rows[-1]
 
-    if isinstance(latest_record, dict):
-        # Dict format — use the correct key name from the API
-        flux_value = latest_record.get("flux") or latest_record.get("flux_observed")
-    else:
-        # List format — original assumption
-        flux_value = latest_record[1]
+        if isinstance(latest_record, dict):
+            # Dict format — use the correct key name from the API
+            flux_value = latest_record.get("flux") or latest_record.get("flux_observed")
+        else:
+            # List format — original assumption
+            flux_value = latest_record[1]
 
-    if flux_value is None:
-        return "Ошибка: не удалось получить значение потока"
+        if flux_value is None:
+            return "Ошибка: не удалось получить значение потока"
 
-    interpretation = interpret_solar_flare_data(flux_value)
+        interpretation = interpret_solar_flare_data(flux_value)
+    except (LookupError, TypeError, ValueError) as e:
+        return f"Ошибка в ответе NOAA: {e!r}"
+
     return {
         'value': flux_value,
         'interpretation': interpretation
@@ -131,13 +155,22 @@ def get_solar_flare_info():
 
 
 def get_geomagnetic_info():
-    """Получение прогноза геомагнитной активности."""
+    """
+    Get the forecast of geomagnetic activity from NOAA.
+
+    :return: The forecast as text, or a string with the error.
+    """
     try:
         response = requests.get(GEOMAGNETIC_URL)
         response.raise_for_status()
     except requests.RequestException as e:
         return f"Ошибка запроса: {e}"
-    geomagnetic_data = response.json()["1"]
+
+    try:
+        prediction = interpret_geomagnetic_data(response.json()["1"])
+    except (LookupError, TypeError, ValueError) as e:
+        return f"Ошибка в ответе NOAA: {e!r}"
+
     return {
-        'prediction': interpret_geomagnetic_data(geomagnetic_data)
+        'prediction': prediction
     }

@@ -1,6 +1,7 @@
 """Tests for the text of the morning message."""
 
 import pytest
+import requests
 
 from python_scripts import message
 
@@ -88,3 +89,31 @@ def test_failed_source_shows_its_error(monkeypatch: pytest.MonkeyPatch, source: 
     text = build_message(monkeypatch, **{source: "Ошибка: 500"})
     assert text.startswith("Сегодня жопа будет на месте\n\n")
     assert "Ошибка: 500\n" in text
+
+
+def test_unknown_pressure_is_not_a_reason(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without the pressure the rest of the weather is still shown."""
+    weather = {**GOOD["get_weather_info"], "pressure": None}
+    text = build_message(monkeypatch, get_weather_info=weather)
+    assert text.startswith("Сегодня жопа будет на месте\n\nЗа окном ясно\n")
+    assert "Давление: нет данных\n" in text
+
+
+def test_message_goes_out_when_the_weather_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A network error of one source must not stop the whole message."""
+
+    def fail(*args: object, **kwargs: object) -> None:
+        """Fail like a request without a network."""
+        raise requests.ConnectionError("no network")
+
+    # The real get_weather_info runs here, with a broken request inside it.
+    weather = message.get_weather_info
+    for name, data in GOOD.items():
+        monkeypatch.setattr(message, name, lambda data=data: data)
+    monkeypatch.setattr(message, "get_weather_info", weather)
+    monkeypatch.setattr(requests, "get", fail)
+
+    text = message.get_tg_jopae_message()
+    assert "Ошибка запроса погоды" in text
+    assert "Вспышки на Солнце: 120 SFU" in text
+    assert "Магнитных бурь нет" in text

@@ -54,17 +54,23 @@ def get_tg_jopae_message() -> str:
 
 def weather_message(data: dict | str) -> JopaeReport:
     """
-    Анализирует погодные данные.
-    Args: data (dict | str): данные от API или строка с ошибкой
-    Returns: JopaeReport: структура с флагом отвала жопы и сообщением
+    Turn the weather into a report.
+
+    :param data: Weather fields, where ``pressure`` may be ``None``, or a string with the error.
+    :return: The report. An unknown pressure is shown as such and is not a reason to worry.
     """
     if isinstance(data, dict):
         weather_main = data['main']
         feels_like = data['feels_like']
         pressure = data['pressure']
         wind = data['wind']
-        jopae = pressure < PRESSURE_THRESHOLD
-        report = f"За окном {weather_main}\nПо ощущениям {feels_like} градусов\n{wind}\nДавление {pressure} мм.рт.ст.\n"
+        if pressure is None:
+            jopae = False
+            pressure_line = "Давление: нет данных"
+        else:
+            jopae = pressure < PRESSURE_THRESHOLD
+            pressure_line = f"Давление {pressure} мм.рт.ст."
+        report = f"За окном {weather_main}\nПо ощущениям {feels_like} градусов\n{wind}\n{pressure_line}\n"
     else:
         jopae = False
         report = data + "\n"
